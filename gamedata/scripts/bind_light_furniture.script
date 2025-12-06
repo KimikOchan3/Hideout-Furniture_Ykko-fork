@@ -60,7 +60,13 @@ class "placeable_light_wrapper" (bind_hf_base.hf_binder_wrapper)
 function placeable_light_wrapper:__init(obj) super(obj)
 
 	lights[obj:id()] = "light_flicker"
+	-- Connection list
+	self.connections = {
+		["Energy"] = {["type"] = "high"},
+		["Control"] = {["type"] = "low"}
+	}
 
+	
 	-- Get paths to sound files
 	local section = self.object:section()
 	self.humming_snd_path = ini_sys:r_string_ex(section,"snd_on")

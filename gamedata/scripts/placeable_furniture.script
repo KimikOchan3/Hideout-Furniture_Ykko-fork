@@ -818,9 +818,9 @@ function create_interact_gui()
     end)
 
     RadialGUI:RegisterCallback("opt_connections", function ()
-        local obj = get_obj_at_crosshair()
-        if not obj then return end
-        manage_connect(obj)
+         local wrapper = get_wrapper_at_crosshair()
+        if not wrapper then return end
+        manage_connect(wrapper)
     end)
 
     RadialGUI:AddOption(opt_ui)
@@ -921,8 +921,57 @@ function pickup_obj(obj)
     end
 end
 
-function manage_connect(obj)
-    print_msg("Managing Connections on")
+ConnectGUI = nil
+
+function manage_connect(wrapper)
+
+    --print_msg(wrapper.connections["Energy"])
+    hide_hud_inventory()
+
+    if (not ConnectGUI) then
+        ConnectGUI = connect_GUI(wrapper.connections)
+	end
+	if (ConnectGUI) and (not ConnectGUI:IsShown()) then
+        --update_radial_gui(wrapper)
+		ConnectGUI:ShowDialog(true)
+
+        _GUIs_keyfree["UIConnectMenu"] = true
+		Register_UI("UIConnectMenu","placeable_furniture")
+	end
+    
+end
+
+function connect_GUI(connlist)
+    local conn_ops
+    
+    local ConnectGUI = arm.UIRadialMenu()
+
+    for key, val in pairs(connlist) do
+        -- Pickup
+        local curop = arm.OptionData("opt_pickup", function (state)
+            if val["type"] ~= "high" or val["type"] ~= "low" then val["type"] = "low" end
+            return arm.get_stateful_texture("ui_hf_radial_icon_wire_"..val["type"], state)
+        end)
+        --print_msg(val["type"])
+        curop:SetColour(function (state)
+            return arm.get_stateful_colour(state) -- stateful colour
+        end) -- stateful colour
+
+        -- Text
+        curop:SetText({title = key})
+
+        --[[ConnectGUI:RegisterCallback("opt_pickup", function ()
+            local obj = get_obj_at_crosshair()
+            if not obj then return end
+            pickup_obj(obj)
+            Unregister_UI("UIConnectMenu")
+        end)]]
+        
+        ConnectGUI:AddOption(curop)
+    end
+    ConnectGUI:DrawOptions()
+
+    return ConnectGUI
 end
 
 
